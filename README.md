@@ -183,7 +183,7 @@ Operational safeguards in the DAG:
 - isolated failure points between ingestion, staging, marts, and validation
 - deterministic sample data so local reruns are reproducible
 
-The step-by-step response procedures live in [docs/runbook.md](/home/denis/de_projects/de-payments-batch-elt/docs/runbook.md).
+The step-by-step response procedures live in [docs/runbook.md](docs/runbook.md).
 
 ## 8. Result Tables
 
