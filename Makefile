@@ -5,7 +5,7 @@ END ?= 2026-01-03
 TABLE ?= mart_daily_payments
 LIMIT ?= 20
 
-.PHONY: bootstrap install up down logs lint test validate ci run backfill inspect airflow-test help
+.PHONY: bootstrap install up down logs lint test validate ci run backfill inspect airflow-test airflow-backfill help
 
 bootstrap:
 	@test -f .env || cp .env.example .env
@@ -45,6 +45,9 @@ inspect:
 airflow-test:
 	docker compose exec airflow-scheduler airflow dags test payments_daily_elt $(DATE)
 
+airflow-backfill:
+	docker compose exec airflow-scheduler airflow dags backfill payments_daily_elt --start-date $(START) --end-date $(END)
+
 ci: lint test validate
 
 help:
@@ -61,4 +64,5 @@ help:
 	"backfill     - run a date range locally (START=YYYY-MM-DD END=YYYY-MM-DD)" \
 	"inspect      - print rows from a result table (TABLE=name LIMIT=n)" \
 	"airflow-test - execute the DAG for one logical date inside Airflow" \
+	"airflow-backfill - run an Airflow backfill for a date range" \
 	"ci           - run local CI suite"

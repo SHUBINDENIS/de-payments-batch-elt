@@ -2,6 +2,13 @@
 
 `de-payments-batch-elt` is a production-style batch ELT repository built around a realistic payments reporting workflow. It demonstrates Airflow orchestration, date-scoped idempotent loads, historical backfills, SQL-based transformations, and analytics-ready marts for finance and merchant operations.
 
+Key entrypoints:
+
+- orchestration: [`src/dags/payments_daily_elt.py`](src/dags/payments_daily_elt.py)
+- pipeline logic: [`src/de_payments_batch_elt/orchestration/pipeline.py`](src/de_payments_batch_elt/orchestration/pipeline.py)
+- transformations: [`sql/staging/`](sql/staging/) and [`sql/marts/`](sql/marts/)
+- operations docs: [`docs/README.md`](docs/README.md)
+
 ## 1. Problem
 
 A fintech platform receives payment events from a payments API while customer and merchant reference datasets are maintained as controlled CSV snapshots. Finance and operations teams need daily reporting that is stable enough for revenue tracking and merchant performance reviews:
@@ -121,6 +128,12 @@ make run DATE=2026-01-01
 make backfill START=2026-01-01 END=2026-01-03
 ```
 
+### Run an Airflow backfill range
+
+```bash
+make airflow-backfill START=2026-01-01 END=2026-01-03
+```
+
 ### Run the Airflow DAG for one day
 
 ```bash
@@ -139,6 +152,15 @@ make test
 make inspect TABLE=mart_daily_payments LIMIT=20
 make inspect TABLE=mart_merchant_performance LIMIT=20
 ```
+
+### Navigate the repo
+
+- docs index: [`docs/README.md`](docs/README.md)
+- architecture: [`docs/architecture.md`](docs/architecture.md)
+- runbook: [`docs/runbook.md`](docs/runbook.md)
+- DAG: [`src/dags/payments_daily_elt.py`](src/dags/payments_daily_elt.py)
+- CLI entrypoint: [`src/de_payments_batch_elt/cli.py`](src/de_payments_batch_elt/cli.py)
+- tests: [`tests/`](tests/)
 
 ## 6. Backfill Strategy
 

@@ -39,9 +39,7 @@ make backfill START=2026-01-01 END=2026-01-03
 Airflow:
 
 ```bash
-docker compose exec airflow-scheduler airflow dags backfill payments_daily_elt \
-  --start-date 2026-01-01 \
-  --end-date 2026-01-03
+make airflow-backfill START=2026-01-01 END=2026-01-03
 ```
 
 ## Inspect tables

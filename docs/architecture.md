@@ -70,6 +70,6 @@ That combination handles both operator reruns and duplicate upstream events.
 
 ## Operational trade-offs
 
-- The project prefers explicit delete-and-rebuild semantics over more abstract incremental frameworks because the hiring signal here is clarity of rerun behavior.
+- The project prefers explicit delete-and-rebuild semantics over more abstract incremental frameworks because clarity of rerun behavior matters more than framework abstraction in this operating model.
 - Customer and merchant dimensions are fully refreshed from CSV seeds because they are small, controlled reference datasets in this scenario.
 - SQL stays as standalone files so business logic can be reviewed independently from orchestration code.

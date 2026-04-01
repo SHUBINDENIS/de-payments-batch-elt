@@ -12,6 +12,7 @@ REQUIRED_PATHS = [
     ROOT / ".github" / "workflows" / "ci.yml",
     ROOT / "docs" / "architecture.md",
     ROOT / "docs" / "runbook.md",
+    ROOT / "docs" / "README.md",
     ROOT / "docker" / "airflow" / "Dockerfile",
     ROOT / "docker" / "mock_api" / "Dockerfile",
     ROOT / "data" / "sample" / "api" / "payments_2026-01-01.json",
@@ -31,6 +32,8 @@ REQUIRED_PATHS = [
     ROOT / "tests" / "test_dates.py",
     ROOT / "tests" / "test_validation.py",
     ROOT / "tests" / "test_sql_models.py",
+    ROOT / "tests" / "test_cli.py",
+    ROOT / "tests" / "test_dag.py",
 ]
 
 README_SECTIONS = [

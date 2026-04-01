@@ -20,6 +20,7 @@ def test_readme_contains_required_sections() -> None:
 
 
 def test_repository_contains_expected_layers() -> None:
+    assert (ROOT / "docs" / "README.md").exists()
     assert (ROOT / "src" / "dags" / "payments_daily_elt.py").exists()
     assert (ROOT / "src" / "de_payments_batch_elt" / "ingestion" / "payments_source.py").exists()
     assert (ROOT / "src" / "de_payments_batch_elt" / "orchestration" / "pipeline.py").exists()
