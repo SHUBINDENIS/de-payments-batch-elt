@@ -1,0 +1,6 @@
+customer_id,customer_country,customer_segment,acquired_at,is_test_account
+cust_001,NL,smb,2025-05-10,false
+cust_002,DE,mid_market,2025-08-17,false
+cust_003,FR,enterprise,2025-03-21,false
+cust_004,US,smb,2025-11-02,false
+cust_005,GB,mid_market,2025-07-11,false

@@ -1,0 +1,4 @@
+merchant_id,merchant_name,merchant_country,vertical,settlement_tier
+mrc_001,RideNow,NL,mobility,standard
+mrc_002,ShopSphere,DE,ecommerce,premium
+mrc_003,StreamClub,US,subscription,standard

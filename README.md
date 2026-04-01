@@ -1,71 +1,217 @@
 # de-payments-batch-elt
 
-Production-style batch ELT scaffold for payment operations data. The repository is designed to demonstrate orchestration, idempotent reruns, backfills, and business-facing marts.
+`de-payments-batch-elt` is a production-style batch ELT repository built around a realistic payments reporting workflow. It demonstrates Airflow orchestration, date-scoped idempotent loads, historical backfills, SQL-based transformations, and analytics-ready marts for finance and merchant operations.
 
 ## 1. Problem
 
-Finance teams need a reliable daily view of payments, refunds, and settlement delays. Source data arrives from a partner API or CSV drop, may be late or partially re-sent, and must be loaded without creating duplicate business facts.
+A fintech platform receives payment events from a payments API while customer and merchant reference datasets are maintained as controlled CSV snapshots. Finance and operations teams need daily reporting that is stable enough for revenue tracking and merchant performance reviews:
+
+- payments by day
+- revenue by country
+- successful vs failed transaction trends
+- customer-level payment aggregates
+- merchant-level KPIs
+
+The challenge is operational, not just analytical:
+
+- the same day may need to be rerun after an upstream fix
+- payment events can arrive with duplicate business keys and later `updated_at` values
+- historical ranges must be backfilled without duplicating facts
+- marts must be deterministic for a given execution date
+
+This repository solves that with a date-partitioned ELT pipeline where every run is scoped to one `execution_date`, the affected slice is replaced safely, and downstream marts are rebuilt from standardized staging tables.
 
 ## 2. Architecture
 
 ```mermaid
 flowchart LR
-    A[Partner API / CSV] --> B[Airflow DAG]
-    B --> C[Raw landing files]
-    C --> D[stg_payments]
-    D --> E[fct_daily_payments]
-    D --> F[dim_payment_method]
-    E --> G[Finance dashboard]
-    F --> G
+    A[Mock Payments API] --> B[Airflow DAG]
+    C[customers.csv] --> B
+    D[merchants.csv] --> B
+    B --> E[raw_payments]
+    C --> F[stg_customers]
+    D --> G[stg_merchants]
+    E --> H[stg_payments]
+    F --> I[mart_customer_payments]
+    G --> J[mart_merchant_performance]
+    H --> K[mart_daily_payments]
+    H --> L[mart_revenue_by_country]
+    H --> I
+    H --> J
 ```
 
-The pipeline uses Airflow for date-partitioned orchestration and Postgres for storage plus SQL-based transformations. Each run is scoped to a logical processing date so reruns are deterministic.
+The orchestration flow is intentionally split into operationally meaningful tasks:
+
+1. load reference data
+2. ingest one payment slice for `execution_date`
+3. validate the raw slice
+4. build staging models
+5. publish marts
+6. run post-publish checks
+
+Partition/date-based logic is the core reliability pattern. A run for `2026-01-02` only mutates rows where `execution_date = '2026-01-02'` or `payment_date = '2026-01-02'`. Reruns are safe because the pipeline deletes the target slice and rebuilds it deterministically from the same source snapshot.
 
 ## 3. Stack
 
-- Airflow: scheduling, retries, and date-based backfills
-- Postgres: raw, staging, and mart tables
-- SQL transformations: predictable, reviewable business logic
-- Docker Compose: reproducible local environment
+- Python: ingestion, validation, orchestration glue, and local CLI
+- Apache Airflow: scheduled orchestration, retries, and date-driven backfills
+- Postgres: raw, staging, and mart storage
+- SQL: transformation logic kept in reviewable model files instead of being hidden in Python
+- Docker Compose: local reproducibility for Postgres, Airflow, and the mock API
+- pytest: local unit and SQL integration tests
 - GitHub Actions: lint, tests, and scaffold validation
 
-## 4. Data flow
+## 4. Data Flow
 
-1. `payments_daily_elt` starts with an explicit `logical_date`.
-2. Raw data is pulled from API or a fallback CSV and stored in a landing location.
-3. A staging load deduplicates by `payment_id` and `updated_at`.
-4. Mart SQL aggregates payment volume, approval rate, and settlement lag per day.
-5. Reruns replace the affected date partition instead of appending blindly.
+### Ingest
 
-## 5. How to run
+The pipeline fetches payment events from a local mock API that serves deterministic JSON slices by date. Customer and merchant reference data are loaded from versioned CSV seeds.
+
+### Validate
+
+The ingestion layer validates required fields, status values, and date alignment before writing raw data. A bad payload fails the run before it can pollute downstream tables.
+
+### Standardize
+
+`raw_payments` preserves the source slice and metadata. `stg_payments` deduplicates by `payment_id` using the latest `updated_at`, normalizes statuses, and exposes a single clean record per payment for the target date. `stg_customers` and `stg_merchants` standardize reference data.
+
+### Transform
+
+Four marts are built from the staging layer:
+
+- `mart_daily_payments`
+- `mart_revenue_by_country`
+- `mart_customer_payments`
+- `mart_merchant_performance`
+
+### Publish
+
+Each mart is rebuilt only for the requested `payment_date`, which keeps reruns cheap and makes backfills predictable.
+
+## 5. How to Run
+
+### Start services
 
 ```bash
+make bootstrap
 make up
 ```
 
-Once services are up, Airflow is available at `http://localhost:8080` and Postgres at `localhost:5432`.
+Services:
 
-## 6. Results
+- Airflow UI: `http://localhost:8080`
+- Mock payments API: `http://localhost:8000`
+- Postgres: `localhost:5432`
 
-The scaffold is prepared for these output tables:
+### Install local Python dependencies
 
-- `raw_payments_ingest`: source payload per ingestion batch
-- `stg_payments`: deduplicated payment records with normalized status values
-- `fct_daily_payments`: daily payment KPIs for finance and operations
-- `dim_payment_method`: payment method attributes for slicing metrics
+```bash
+python -m pip install -e ".[dev]"
+```
 
-## 7. Operations
+### Run one pipeline slice locally
 
-- Backfill: run one or more historical dates with `airflow dags backfill payments_daily_elt`
-- Retries: task-level retries are configured in the DAG for transient API and load issues
-- Common failures: missing source file, schema drift, partial day reload, late-arriving settlement updates
-- Monitoring: Airflow task state plus row-count checks on staging and mart outputs
-- SLA: daily mart ready by `08:00 Europe/Amsterdam`
+```bash
+make run DATE=2026-01-01
+```
 
-### Backfill strategy
+### Run a backfill range locally
 
-Backfills are partition-based. Each task only mutates the target date partition, so rerunning `2026-01-05` does not affect other dates. The intended write pattern is `DELETE WHERE business_date = :logical_date` followed by deterministic reload.
+```bash
+make backfill START=2026-01-01 END=2026-01-03
+```
 
-### Failure handling
+### Run the Airflow DAG for one day
 
-Failures should land in Airflow with enough context to decide whether to retry, rerun a partition, or quarantine malformed source data. The runbook documents the expected operator actions.
+```bash
+make airflow-test DATE=2026-01-02
+```
+
+### Run tests
+
+```bash
+make test
+```
+
+### Inspect result tables
+
+```bash
+make inspect TABLE=mart_daily_payments LIMIT=20
+make inspect TABLE=mart_merchant_performance LIMIT=20
+```
+
+## 6. Backfill Strategy
+
+Backfills are inclusive date-range executions over the same single-day pipeline function used by Airflow. The implementation uses a simple and explicit pattern:
+
+1. fetch the deterministic source slice for one `execution_date`
+2. `DELETE` the affected raw/staging/mart partition
+3. `INSERT ... SELECT` rebuilt rows for that date only
+4. validate row counts and business sanity checks
+
+Why this is idempotent:
+
+- `raw_payments` is slice-replaced by `execution_date`
+- `stg_payments` is slice-replaced by `payment_date`
+- each mart is slice-replaced by `payment_date`
+- duplicate source records are collapsed in staging using `ROW_NUMBER()` over `payment_id ORDER BY updated_at DESC`
+
+Example reruns:
+
+```bash
+make run DATE=2026-01-02
+make backfill START=2026-01-01 END=2026-01-03
+docker compose exec airflow-scheduler airflow dags backfill payments_daily_elt \
+  --start-date 2026-01-01 \
+  --end-date 2026-01-03
+```
+
+## 7. Failure Handling
+
+Common failure scenarios and expected recovery behavior:
+
+- Missing source slice: the ingestion task fails fast before raw writes happen
+- Malformed payload: validation rejects the batch and the date remains absent from downstream tables
+- Partial rerun after logic fix: rerun the affected date only, because the pipeline is date-scoped and idempotent
+- Duplicate or corrected payment event: raw keeps both records in the slice, staging keeps only the latest version per `payment_id`
+- Reference data issue: reload corrected CSV seeds and rerun the affected dates
+
+Operational safeguards in the DAG:
+
+- retries for transient source or database failures
+- explicit logging per task and execution date
+- isolated failure points between ingestion, staging, marts, and validation
+- deterministic sample data so local reruns are reproducible
+
+The step-by-step response procedures live in [docs/runbook.md](/home/denis/de_projects/de-payments-batch-elt/docs/runbook.md).
+
+## 8. Result Tables
+
+### `mart_daily_payments`
+
+Answers:
+
+- How many payments were attempted on a given day?
+- What share succeeded vs failed?
+- How much volume and fee revenue was captured?
+
+### `mart_revenue_by_country`
+
+Answers:
+
+- Which billing countries generated the most captured volume?
+- Where is failure concentration growing?
+
+### `mart_customer_payments`
+
+Answers:
+
+- Which customer segments drive payment volume?
+- Which customers had multiple failed transactions on the same day?
+
+### `mart_merchant_performance`
+
+Answers:
+
+- Which merchants have the weakest success rate?
+- Which merchants generate the highest fee revenue and GMV?

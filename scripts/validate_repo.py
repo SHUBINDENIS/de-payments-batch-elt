@@ -12,20 +12,36 @@ REQUIRED_PATHS = [
     ROOT / ".github" / "workflows" / "ci.yml",
     ROOT / "docs" / "architecture.md",
     ROOT / "docs" / "runbook.md",
+    ROOT / "docker" / "airflow" / "Dockerfile",
+    ROOT / "docker" / "mock_api" / "Dockerfile",
+    ROOT / "data" / "sample" / "api" / "payments_2026-01-01.json",
+    ROOT / "data" / "seeds" / "customers.csv",
+    ROOT / "data" / "seeds" / "merchants.csv",
     ROOT / "src" / "dags" / "payments_daily_elt.py",
-    ROOT / "src" / "sql" / "staging" / "stg_payments.sql",
-    ROOT / "src" / "sql" / "marts" / "fct_payments_daily.sql",
+    ROOT / "src" / "de_payments_batch_elt" / "cli.py",
+    ROOT / "src" / "de_payments_batch_elt" / "validation.py",
+    ROOT / "src" / "de_payments_batch_elt" / "orchestration" / "pipeline.py",
+    ROOT / "sql" / "ddl" / "01_tables.sql",
+    ROOT / "sql" / "staging" / "stg_payments.sql",
+    ROOT / "sql" / "marts" / "mart_daily_payments.sql",
+    ROOT / "sql" / "marts" / "mart_revenue_by_country.sql",
+    ROOT / "sql" / "marts" / "mart_customer_payments.sql",
+    ROOT / "sql" / "marts" / "mart_merchant_performance.sql",
     ROOT / "tests" / "test_scaffold.py",
+    ROOT / "tests" / "test_dates.py",
+    ROOT / "tests" / "test_validation.py",
+    ROOT / "tests" / "test_sql_models.py",
 ]
 
 README_SECTIONS = [
     "## 1. Problem",
     "## 2. Architecture",
     "## 3. Stack",
-    "## 4. Data flow",
-    "## 5. How to run",
-    "## 6. Results",
-    "## 7. Operations",
+    "## 4. Data Flow",
+    "## 5. How to Run",
+    "## 6. Backfill Strategy",
+    "## 7. Failure Handling",
+    "## 8. Result Tables",
 ]
 
 
@@ -38,6 +54,18 @@ def main() -> None:
     missing_sections = [section for section in README_SECTIONS if section not in text]
     if missing_sections:
         raise SystemExit(f"README missing sections: {missing_sections}")
+
+    required_terms = [
+        "mart_daily_payments",
+        "mart_revenue_by_country",
+        "mart_customer_payments",
+        "mart_merchant_performance",
+        "Airflow",
+        "idempotent",
+    ]
+    missing_terms = [term for term in required_terms if term not in text]
+    if missing_terms:
+        raise SystemExit(f"README missing required terms: {missing_terms}")
 
     print("Repository scaffold is valid.")
 

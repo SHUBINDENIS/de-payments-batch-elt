@@ -1,3 +1,0 @@
-payment_id,customer_id,amount,currency,payment_method,status,business_date,updated_at
-pmt_1001,cust_501,42.15,EUR,card,approved,2026-01-01,2026-01-01T06:05:00Z
-pmt_1002,cust_502,10.00,EUR,bank_transfer,pending,2026-01-01,2026-01-01T06:07:00Z

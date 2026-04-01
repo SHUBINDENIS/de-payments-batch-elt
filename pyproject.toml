@@ -1,5 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "de-payments-batch-elt"
 version = "0.1.0"
-description = "Batch ELT portfolio scaffold with Airflow orchestration and business marts."
+description = "Production-style payments batch ELT repository with Airflow orchestration and business marts."
+readme = "README.md"
 requires-python = ">=3.12"
+dependencies = [
+    "psycopg[binary]>=3.2.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.4",
+    "ruff>=0.8.4",
+]
+mock_api = [
+    "fastapi>=0.115.6",
+    "uvicorn>=0.34.0",
+]
+
+[project.scripts]
+payments-batch = "de_payments_batch_elt.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

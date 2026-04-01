@@ -1,1 +1,1 @@
-"""Scaffold package for the batch ELT repository."""
+"""Payments batch ELT package."""

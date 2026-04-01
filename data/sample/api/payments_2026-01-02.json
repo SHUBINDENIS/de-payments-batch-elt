@@ -1,0 +1,72 @@
+[
+  {
+    "payment_id": "pmt_1010",
+    "payment_date": "2026-01-02",
+    "customer_id": "cust_001",
+    "merchant_id": "mrc_001",
+    "country_code": "NL",
+    "currency": "EUR",
+    "amount": 49.0,
+    "fee_amount": 0.74,
+    "status": "succeeded",
+    "payment_method": "wallet",
+    "created_at": "2026-01-02T07:15:00Z",
+    "updated_at": "2026-01-02T07:15:00Z"
+  },
+  {
+    "payment_id": "pmt_1011",
+    "payment_date": "2026-01-02",
+    "customer_id": "cust_002",
+    "merchant_id": "mrc_002",
+    "country_code": "DE",
+    "currency": "EUR",
+    "amount": 130.0,
+    "fee_amount": 1.95,
+    "status": "succeeded",
+    "payment_method": "card",
+    "created_at": "2026-01-02T08:00:00Z",
+    "updated_at": "2026-01-02T08:00:00Z"
+  },
+  {
+    "payment_id": "pmt_1012",
+    "payment_date": "2026-01-02",
+    "customer_id": "cust_003",
+    "merchant_id": "mrc_003",
+    "country_code": "FR",
+    "currency": "EUR",
+    "amount": 210.0,
+    "fee_amount": 3.15,
+    "status": "refunded",
+    "payment_method": "bank_transfer",
+    "created_at": "2026-01-02T08:30:00Z",
+    "updated_at": "2026-01-02T08:45:00Z"
+  },
+  {
+    "payment_id": "pmt_1013",
+    "payment_date": "2026-01-02",
+    "customer_id": "cust_004",
+    "merchant_id": "mrc_003",
+    "country_code": "US",
+    "currency": "USD",
+    "amount": 15.0,
+    "fee_amount": 0.45,
+    "status": "failed",
+    "payment_method": "card",
+    "created_at": "2026-01-02T09:05:00Z",
+    "updated_at": "2026-01-02T09:05:00Z"
+  },
+  {
+    "payment_id": "pmt_1014",
+    "payment_date": "2026-01-02",
+    "customer_id": "cust_005",
+    "merchant_id": "mrc_001",
+    "country_code": "GB",
+    "currency": "GBP",
+    "amount": 99.0,
+    "fee_amount": 1.49,
+    "status": "succeeded",
+    "payment_method": "card",
+    "created_at": "2026-01-02T09:12:00Z",
+    "updated_at": "2026-01-02T09:12:00Z"
+  }
+]
