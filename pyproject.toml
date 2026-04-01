@@ -1,0 +1,5 @@
+[project]
+name = "de-payments-batch-elt"
+version = "0.1.0"
+description = "Batch ELT portfolio scaffold with Airflow orchestration and business marts."
+requires-python = ">=3.12"
